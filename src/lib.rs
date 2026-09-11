@@ -26,27 +26,38 @@ fn main() {
     //This part simply populates the datas needed
     let courses_t1 = Arc::clone(&courses);
     let students_t1 = Arc::clone(&students);
-    let handle =thread::spawn(move|| {
-        //the move keyword is used to transfer the ownership of the variables from the main thread to the spawned thread. and inherits the mut of the original vector.
-        let mut students_guard = students_t1.lock().unwrap();
-        for student  in students_guard.drain(..){
-            let mut courses_guard = courses_t1.lock().unwrap();
-            let result = courses_guard[0].enroll_student(student);
-            println!("Enrollment result from thread1: {}", result);
-            thread::sleep(Duration::from_millis(1));
-        }
-         
-    });
-   let mut students_guard = students.lock().unwrap();
-    for student in students_guard.drain(..) {
-        let mut courses_guard = courses.lock().unwrap();
-        let result = courses_guard[0].enroll_student(student);
-        println!("Enrollment result from main thread 2: {}", result);
-        thread::sleep(Duration::from_millis(1));
-    }
-         
+    
+    
+    // Thread 1 Handles
+    let courses_t1 = Arc::clone(&courses);
+    let students_t1 = Arc::clone(&students);
 
-      handle.join().unwrap();
+    let handle1 = thread::spawn(move || loop {
+        let student = match students_t1.lock().unwrap().pop() {
+            Some(s) => s,
+            None => break,
+        };
+        let result = courses_t1.lock().unwrap()[0].enroll_student(student);
+        println!("Thread 1: {result}");
+        thread::sleep(Duration::from_millis(10)); 
+    });
+
+    // Thread 2 Handles
+    let courses_t2 = Arc::clone(&courses);
+    let students_t2 = Arc::clone(&students);
+
+    let handle2 = thread::spawn(move || loop {
+        let student = match students_t2.lock().unwrap().pop() {
+            Some(s) => s,
+            None => break,
+        };
+        let result = courses_t2.lock().unwrap()[0].enroll_student(student);
+        println!("Thread 2: {result}");
+        thread::sleep(Duration::from_millis(10)); 
+    });
+
+    handle1.join().unwrap();
+    handle2.join().unwrap();
 }
 
 
