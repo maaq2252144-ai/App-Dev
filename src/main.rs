@@ -32,7 +32,7 @@ fn main() {
 
     let handle1 = thread::spawn(move || loop {
         let student = match students_t1.lock().unwrap().pop() {
-            Some(s) => s, // 43 - 46 are guided by AI
+            Some(s) => s, // 34 - 36 are guided by AI
             None => break,
         };
         let result = courses_t1.lock().unwrap()[0].enroll_student(student);
@@ -46,7 +46,7 @@ fn main() {
 
     let handle2 = thread::spawn(move || loop {
         let student = match students_t2.lock().unwrap().pop() {
-            Some(s) => s, // 57 - 60 are guided by AI
+            Some(s) => s, // 48 - 51 are guided by AI
             None => break,
         };
         let result = courses_t2.lock().unwrap()[0].enroll_student(student);
