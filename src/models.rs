@@ -20,14 +20,21 @@ pub struct Course{
     pub course_name: String,
     pub slots: i32,
     pub students: Vec<i32>,
+    pub enum_type: Type,
 }
+pub enum Type{ 
+    Specialized,
+    General,
+}
+
 impl Course{
-    pub fn new(course_id:String, course_name:String, slots:i32) -> Course{
+    pub fn new(course_id:String, course_name:String, slots:i32, enum_type: Type) -> Course{
         Course{
             course_id,
             course_name,
             slots,
             students: Vec::new(),
+            enum_type,
         }
     }
     pub fn enroll_student(&mut self, mut student: Student) -> String {
