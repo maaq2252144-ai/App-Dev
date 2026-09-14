@@ -18,8 +18,12 @@ name = "02_james_pattern"
 path = "src/live_demo/02_james_pattern.rs"
 
 [[bin]]
-name = "03_theo_structs_enums"
-path = "src/live_demo/03_theo_structs_enums.rs"
+name = "02_james_match_error"
+path = "src/live_demo/02_james_match_error.rs"
+
+[[bin]]
+name = "03_theo_model"
+path = "src/live_demo/03_theo_model.rs"
 
 [[bin]]
 name = "04_asher_borrowing_error"
