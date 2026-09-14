@@ -36,10 +36,10 @@ fn main() {
     let courses_t1 = Arc::clone(&courses);
     let students_t1 = Arc::clone(&students);
 
-    let handle1 = thread::spawn(move || loop { //Guided by AI
-        let student = match students_t1.lock().unwrap().pop() { //
-            Some(s) => s, //
-            None => break, //
+    let handle1 = thread::spawn(move || loop { //Guided by AI 39-42
+        let student = match students_t1.lock().unwrap().pop() { 
+            Some(s) => s, 
+            None => break, 
         };
         let student_name = student.name.clone(); // captured before enroll_student() takes ownership
         
@@ -60,9 +60,9 @@ fn main() {
     let courses_t2 = Arc::clone(&courses);
     let students_t2 = Arc::clone(&students);
 
-    let handle2 = thread::spawn(move || loop {
+    let handle2 = thread::spawn(move || loop { //Guided by AI 63-66
         let student = match students_t2.lock().unwrap().pop() {
-            Some(s) => s, // 48 - 51 are guided by AI
+            Some(s) => s, 
             None => break,
         };
         let student_name = student.name.clone();
@@ -76,25 +76,11 @@ fn main() {
         println!("Thread 2 | {student_name} | slots before: {slots_before} -> after: {slots_after} | {result}");
         thread::sleep(Duration::from_millis(10));
     });
-    
-    let mut full = Vec::new();
- for c in &courses {
- 	if c.slots == 0 {
-         full.push(&c.course_id);
- 	}
- }
-let full: Vec<&String> = courses
-     .iter()                	// source
-     .filter(|c| c.slots == 0)  // adaptor
-     .map(|c| &c.course_id) 	// adaptor
-     .collect();            	// consumer
-
-
     // Thread 3 Handles
     let courses_t3 = Arc::clone(&courses);
     let students_t3 = Arc::clone(&students);
 
-    let handle3 = thread::spawn(move || loop {
+    let handle3 = thread::spawn(move || loop { // Guided by AI 83-986
         let student = match students_t3.lock().unwrap().pop() {
             Some(s) => s,
             None => break,
@@ -115,7 +101,6 @@ let full: Vec<&String> = courses
     handle2.join().unwrap();
     handle3.join().unwrap();
 
-    // Sanity check: however the threads interleaved, the contested course should
     // never have gone negative or enrolled more students than it had slots for.
     let final_slots = courses.lock().unwrap()[0].check_slots();
     println!("\nFinal slots remaining for the contested course (CS312): {final_slots}");
