@@ -1,30 +1,40 @@
-// Theo struct and enum
+pub struct Student{
+    pub id: i32,
+    pub name:String,
+    courses: Vec<String>,
+}
+impl Student{
+     pub fn new(id:i32, name:String) -> Student{
+        Student{
+            id,
+            name,
+            courses: Vec::new(),
+        }
+    }
+    pub fn add_course(&mut self, course_name: String) {
+        self.courses.push(course_name);
+    }
+}
 pub struct Course{
     pub course_id: String,
     pub course_name: String,
     pub slots: i32,
     pub students: Vec<i32>,
+    pub enum_type: Type,
 }
-enum Type {
+pub enum Type{ 
     Specialized,
     General,
 }
 
-fn main () {
-
-
-
-}
-
-// impl blocks and conditionals
-
 impl Course{
-    pub fn new(course_id:String, course_name:String, slots:i32) -> Course{
+    pub fn new(course_id:String, course_name:String, slots:i32, enum_type: Type) -> Course{
         Course{
             course_id,
             course_name,
             slots,
             students: Vec::new(),
+            enum_type,
         }
     }
     pub fn enroll_student(&mut self, mut student: Student) -> String {
@@ -44,4 +54,5 @@ impl Course{
     pub fn check_slots(&self) -> i32 {
         self.slots
     }
+
 }
