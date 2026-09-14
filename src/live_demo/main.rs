@@ -76,6 +76,19 @@ fn main() {
         println!("Thread 2 | {student_name} | slots before: {slots_before} -> after: {slots_after} | {result}");
         thread::sleep(Duration::from_millis(10));
     });
+    
+    let mut full = Vec::new();
+ for c in &courses {
+ 	if c.slots == 0 {
+         full.push(&c.course_id);
+ 	}
+ }
+let full: Vec<&String> = courses
+     .iter()                	// source
+     .filter(|c| c.slots == 0)  // adaptor
+     .map(|c| &c.course_id) 	// adaptor
+     .collect();            	// consumer
+
 
     // Thread 3 Handles
     let courses_t3 = Arc::clone(&courses);

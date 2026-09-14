@@ -1,3 +1,5 @@
+mod models;
+use models::{Course, Student, Type};
 fn print_course_info(course: &Course) {
      println!("{}: {} available slots - Type: {}", course.course_id, course.slots,
          match course.enum_type {
