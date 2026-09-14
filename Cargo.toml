@@ -1,7 +1,7 @@
 [package]
-name = "App-Dev" //name of the package
-version = "0.1.0" //version of rust
-edition = "2024" //edition of rust
+name = "App-Dev" 
+version = "0.1.0" 
+edition = "2024" 
 
 [dependencies]
-tokio = { version = "1", features = ["full"] } //dependencies
+tokio = { version = "1", features = ["full"] } 
