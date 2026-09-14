@@ -10,9 +10,25 @@ name = "final_demo"
 path = "src/final_demo/main.rs"
 
 [[bin]]
-name = "demo1"
-path = "src/live_demo/demo1.rs"
+name = "01_james_mutability"
+path = "src/live_demo/01_james_mutability.rs"
 
 [[bin]]
-name = "demo2"
-path = "src/live_demo/demo2.rs"
+name = "02_james_pattern"
+path = "src/live_demo/02_james_pattern.rs"
+
+[[bin]]
+name = "03_theo_structs_enums"
+path = "src/live_demo/03_theo_structs_enums.rs"
+
+[[bin]]
+name = "04_asher_borrowing_error"
+path = "src/live_demo/04_asher_borrowing_error.rs"
+
+[[bin]]
+name = "05_asher_borrowing"
+path = "src/live_demo/05_asher_borrowing.rs"
+
+[[bin]]
+name = "06_asher_concurrency"
+path = "src/live_demo/06_asher_concurrency.rs"

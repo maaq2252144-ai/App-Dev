@@ -1,3 +1,4 @@
+#[path = "03_theo_structs_enums.rs"]
 mod models;
 use models::{Course, Student, Type};
 fn print_course_info(course: &Course) {

@@ -80,7 +80,7 @@ fn main() {
     let courses_t3 = Arc::clone(&courses);
     let students_t3 = Arc::clone(&students);
 
-    let handle3 = thread::spawn(move || loop { // Guided by AI 83-986
+    let handle3 = thread::spawn(move || loop { // Guided by AI 83-98
         let student = match students_t3.lock().unwrap().pop() {
             Some(s) => s,
             None => break,
