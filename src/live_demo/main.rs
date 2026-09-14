@@ -21,7 +21,6 @@ fn main() {
     // Index of the course both threads will race for. CS312 only has 1 slot,
     // so this is the scenario that actually matters: two threads competing for
     // the last available seat at (roughly) the same time.
-    const CONTESTED_COURSE_INDEX: usize = 1;
 
     let student1 = Student::new(2252000, "Macki Alecxi".to_string());
     let student2 = Student::new(2252001, "Theo".to_string());
@@ -37,20 +36,20 @@ fn main() {
     let courses_t1 = Arc::clone(&courses);
     let students_t1 = Arc::clone(&students);
 
-    let handle1 = thread::spawn(move || loop {
-        let student = match students_t1.lock().unwrap().pop() {
-            Some(s) => s, // 34 - 36 are guided by AI
-            None => break,
+    let handle1 = thread::spawn(move || loop { //Guided by AI
+        let student = match students_t1.lock().unwrap().pop() { //
+            Some(s) => s, //
+            None => break, //
         };
         let student_name = student.name.clone(); // captured before enroll_student() takes ownership
-
+        
         // The lock is held across check-slots -> enroll -> check-slots, so no other
         // thread can read the slot count while this one is in the middle of updating it.
         // That's what prevents two threads from both seeing "1 slot left" and both enrolling.
         let mut courses_guard = courses_t1.lock().unwrap();
-        let slots_before = courses_guard[CONTESTED_COURSE_INDEX].check_slots();
-        let result = courses_guard[CONTESTED_COURSE_INDEX].enroll_student(student);
-        let slots_after = courses_guard[CONTESTED_COURSE_INDEX].check_slots();
+        let slots_before = courses_guard[0].check_slots();
+        let result = courses_guard[0].enroll_student(student);
+        let slots_after = courses_guard[0].check_slots();
         drop(courses_guard); // release the lock before printing/sleeping, so the other thread isn't blocked on I/O
 
         println!("Thread 1 | {student_name} | slots before: {slots_before} -> after: {slots_after} | {result}");
@@ -69,9 +68,9 @@ fn main() {
         let student_name = student.name.clone();
 
         let mut courses_guard = courses_t2.lock().unwrap();
-        let slots_before = courses_guard[CONTESTED_COURSE_INDEX].check_slots();
-        let result = courses_guard[CONTESTED_COURSE_INDEX].enroll_student(student);
-        let slots_after = courses_guard[CONTESTED_COURSE_INDEX].check_slots();
+        let slots_before = courses_guard[0].check_slots();
+        let result = courses_guard[0].enroll_student(student);
+        let slots_after = courses_guard[0].check_slots();
         drop(courses_guard);
 
         println!("Thread 2 | {student_name} | slots before: {slots_before} -> after: {slots_after} | {result}");
@@ -90,9 +89,9 @@ fn main() {
         let student_name = student.name.clone();
 
         let mut courses_guard = courses_t3.lock().unwrap();
-        let slots_before = courses_guard[CONTESTED_COURSE_INDEX].check_slots();
-        let result = courses_guard[CONTESTED_COURSE_INDEX].enroll_student(student);
-        let slots_after = courses_guard[CONTESTED_COURSE_INDEX].check_slots();
+        let slots_before = courses_guard[0].check_slots();
+        let result = courses_guard[0].enroll_student(student);
+        let slots_after = courses_guard[0].check_slots();
         drop(courses_guard);
 
         println!("Thread 3 | {student_name} | slots before: {slots_before} -> after: {slots_after} | {result}");
@@ -105,6 +104,6 @@ fn main() {
 
     // Sanity check: however the threads interleaved, the contested course should
     // never have gone negative or enrolled more students than it had slots for.
-    let final_slots = courses.lock().unwrap()[CONTESTED_COURSE_INDEX].check_slots();
+    let final_slots = courses.lock().unwrap()[0].check_slots();
     println!("\nFinal slots remaining for the contested course (CS312): {final_slots}");
 }
