@@ -53,7 +53,7 @@ fn main() {
         drop(courses_guard); // release the lock before printing/sleeping, so the other thread isn't blocked on I/O
 
         println!("Thread 1 | {student_name} | slots before: {slots_before} -> after: {slots_after} | {result}");
-        thread::sleep(Duration::from_millis(10));
+        thread::sleep(Duration::from_millis(0));
     });
 
     // Thread 2 Handles
@@ -74,13 +74,13 @@ fn main() {
         drop(courses_guard);
 
         println!("Thread 2 | {student_name} | slots before: {slots_before} -> after: {slots_after} | {result}");
-        thread::sleep(Duration::from_millis(10));
+        thread::sleep(Duration::from_millis(0));
     });
     // Thread 3 Handles
     let courses_t3 = Arc::clone(&courses);
     let students_t3 = Arc::clone(&students);
 
-    let handle3 = thread::spawn(move || loop { // Guided by AI 83-98
+    let handle3 = thread::spawn(move || loop { // Guided by AI 83-86
         let student = match students_t3.lock().unwrap().pop() {
             Some(s) => s,
             None => break,
@@ -94,7 +94,7 @@ fn main() {
         drop(courses_guard);
 
         println!("Thread 3 | {student_name} | slots before: {slots_before} -> after: {slots_after} | {result}");
-        thread::sleep(Duration::from_millis(10));
+        thread::sleep(Duration::from_millis(0));
     });
 
     handle1.join().unwrap();
