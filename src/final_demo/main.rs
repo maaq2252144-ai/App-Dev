@@ -3,7 +3,7 @@ use std::thread;
 use std::time::Duration;
 use std::sync::{Arc, Mutex};
 use models::{Course, Student, Type};
-
+//Hello my nigga
 fn main() {
     // These objects are not mut since the ownership will be moved to the Vector and the thread. The mutability will be handled in the thread.
     let course1 = Course::new("CS311".to_string(), "APPLICATIONS DEVELOPMENT".to_string(), 3, Type::Specialized);
