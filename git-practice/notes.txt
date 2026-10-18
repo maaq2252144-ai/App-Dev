@@ -1,2 +1,3 @@
 Git practice notes
 I am learning how the staging area works.
+I can choose exactly which files go into a commit.
