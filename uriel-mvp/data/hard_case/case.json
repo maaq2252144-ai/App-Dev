@@ -1,0 +1,13 @@
+{
+  "event_date": "2026-03-03",
+  "people": {
+    "Ben Tan": ["Ben Tan", "Ben"],
+    "Carlos Dizon": ["Carlos Dizon"],
+    "Maria Tan": ["Maria Tan"],
+    "Nilo Abad": ["Nilo Abad"]
+  },
+  "places": {
+    "warehouse": ["warehouse", "bodega"],
+    "house": ["house", "bahay"]
+  }
+}

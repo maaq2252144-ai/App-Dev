@@ -1,0 +1,58 @@
+{
+  "note": "Small fixture benchmark; do not use as a product accuracy claim. Add representative English, Filipino and mixed-language pages with independently checked transcriptions.",
+  "normalization": "whitespace only",
+  "documents": [
+    {
+      "label": "Fictional English driver affidavit, scanned PDF",
+      "baseline_200dpi": {
+        "character_errors": 1,
+        "reference_characters": 197,
+        "word_errors": 1,
+        "reference_words": 33,
+        "character_error_rate": 0.005076142131979695,
+        "word_error_rate": 0.030303030303030304,
+        "missing_critical_terms": []
+      },
+      "improved": {
+        "character_errors": 1,
+        "reference_characters": 197,
+        "word_errors": 1,
+        "reference_words": 33,
+        "character_error_rate": 0.005076142131979695,
+        "word_error_rate": 0.030303030303030304,
+        "missing_critical_terms": []
+      }
+    },
+    {
+      "label": "Fictional English witness affidavit, image",
+      "baseline_200dpi": {
+        "character_errors": 0,
+        "reference_characters": 182,
+        "word_errors": 0,
+        "reference_words": 31,
+        "character_error_rate": 0.0,
+        "word_error_rate": 0.0,
+        "missing_critical_terms": []
+      },
+      "improved": {
+        "character_errors": 0,
+        "reference_characters": 182,
+        "word_errors": 0,
+        "reference_words": 31,
+        "character_error_rate": 0.0,
+        "word_error_rate": 0.0,
+        "missing_critical_terms": []
+      }
+    }
+  ],
+  "weighted_totals": {
+    "baseline_200dpi": {
+      "character_error_rate": 0.002638522427440633,
+      "word_error_rate": 0.015625
+    },
+    "improved": {
+      "character_error_rate": 0.002638522427440633,
+      "word_error_rate": 0.015625
+    }
+  }
+}

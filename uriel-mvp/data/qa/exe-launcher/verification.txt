@@ -1,0 +1,2 @@
+PASS: executable bound an isolated Uriel server to home-network address 192.168.68.107, verified readiness over that address (not loopback), reused an existing server without owning/stopping it, shut down its own server gracefully, and restarted successfully.
+No real case data was used.

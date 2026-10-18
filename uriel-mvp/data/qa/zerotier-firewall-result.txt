@@ -1,0 +1,3 @@
+﻿Uriel firewall access enabled: http://10.168.174.192:8000
+Restricted to ZeroTier One [88c5b1f339162f1a], source subnet 10.168.174.0/24, TCP 8000, and Uriel's Python runtime.
+The network category and other firewall rules were not changed.

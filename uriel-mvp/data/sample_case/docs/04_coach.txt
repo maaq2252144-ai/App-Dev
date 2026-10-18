@@ -1,0 +1,6 @@
+DOCUMENT: Judicial Affidavit of Eddie Mercado (FICTIONAL SAMPLE)
+DECLARANT: Eddie Mercado
+ROLE: Defense witness
+
+1. I am Eddie Mercado, the coach of the barangay basketball team.
+2. Mario Santos was at the basketball court from 7:00 p.m. until 10:00 p.m. on March 3, 2026, practicing with the team.

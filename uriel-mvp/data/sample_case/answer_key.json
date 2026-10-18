@@ -1,0 +1,22 @@
+{
+  "note": "Fictional case written for testing. Every link below was planted on purpose. Have a lawyer or your mentor review the legal framing before showing it to anyone.",
+  "expected_links": [
+    {"docs": ["01_owner", "02_neighbor"], "relation": "supports", "field": "none"},
+    {"docs": ["03_accused", "04_coach"], "relation": "supports", "field": "none"},
+    {"docs": ["01_owner", "05_tanod"], "relation": "supports", "field": "none"},
+    {"docs": ["01_owner", "03_accused"], "relation": "contradicts", "field": "place"},
+    {"docs": ["01_owner", "04_coach"], "relation": "contradicts", "field": "place"},
+    {"docs": ["02_neighbor", "03_accused"], "relation": "contradicts", "field": "place"},
+    {"docs": ["02_neighbor", "04_coach"], "relation": "contradicts", "field": "place"},
+    {"docs": ["04_coach", "05_tanod"], "relation": "contradicts", "field": "place"},
+    {"docs": ["01_owner", "05_tanod"], "relation": "partial", "field": "time"},
+    {"docs": ["02_neighbor", "05_tanod"], "relation": "partial", "field": "time"}
+  ],
+  "expected_status": {
+    "01_owner": {"Mario Santos at store": "contested", "Rosario Reyes at barangay hall": "corroborated"},
+    "03_accused": {"Mario Santos at basketball court": "contested"}
+  },
+  "deliberate_non_links": [
+    "03_accused vs 05_tanod: court at 9:00 pm vs store at 8:00 pm are an hour apart, so both could be true. No link should be raised."
+  ]
+}

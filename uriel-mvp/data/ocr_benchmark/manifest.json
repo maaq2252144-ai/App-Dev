@@ -1,0 +1,14 @@
+[
+  {
+    "label": "Fictional English driver affidavit, scanned PDF",
+    "input": "../sample_scans/03_driver_scan.pdf",
+    "reference": "../hard_case/docs/03_driver.txt",
+    "critical_terms": ["Ben Tan", "March 3, 2026", "nine in the evening", "warehouse"]
+  },
+  {
+    "label": "Fictional English witness affidavit, image",
+    "input": "../sample_scans/02_wife.png",
+    "reference": "../hard_case/docs/02_wife.txt",
+    "critical_terms": ["Ben Tan", "9 o'clock", "house"]
+  }
+]

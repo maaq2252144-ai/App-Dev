@@ -1,0 +1,1 @@
+PASS: LAN listener and Wi-Fi firewall verified; ZeroTier rule disabled.

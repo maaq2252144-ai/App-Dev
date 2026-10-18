@@ -1,0 +1,8 @@
+{
+  "note": "Fictional. Phrasing deliberately avoids digit-based clock times (Filipino hour words, 'o'clock', spelled-out numbers). The rule-based extractor is expected to miss all of it; this case shows where a language model, or better time parsing, is needed.",
+  "expected_links": [
+    {"docs": ["01_guard", "03_driver"], "relation": "supports", "field": "none"},
+    {"docs": ["01_guard", "02_wife"], "relation": "contradicts", "field": "place"},
+    {"docs": ["02_wife", "03_driver"], "relation": "contradicts", "field": "place"}
+  ]
+}

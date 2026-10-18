@@ -1,0 +1,16 @@
+{
+  "event_date": "2026-03-03",
+  "people": {
+    "Rosario Reyes": ["Rosario Reyes", "Rosario", "Aling Rosario", "the complainant"],
+    "Mario Santos": ["Mario Santos", "Mario", "Santos", "the accused"],
+    "Liza Fernandez": ["Liza Fernandez", "Liza"],
+    "Eddie Mercado": ["Eddie Mercado", "Coach Eddie"],
+    "Jun Villanueva": ["Jun Villanueva"]
+  },
+  "places": {
+    "store": ["sari-sari store", "store", "tindahan"],
+    "basketball court": ["basketball court", "court"],
+    "barangay hall": ["barangay hall"],
+    "market": ["market", "palengke"]
+  }
+}
