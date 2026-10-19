@@ -1,4 +1,4 @@
-# 10 hands-on Git challenges
+# 20 hands-on Git challenges
 
 These exercises simulate common Git mistakes in small, separate repositories.
 The setup script creates real commits, branches, and conflicts. Your clone of
@@ -59,10 +59,37 @@ generated repo. Git may open your configured editor during rebase or revert.
 | 8 | Hard | A bad commit was already shared | Revert it while preserving later useful work |
 | 9 | Hard | Lost a commit made in detached HEAD | Recover it onto a named branch via reflog |
 | 10 | Hard | A regression appeared somewhere in history | Use bisect to identify its first bad commit |
+| 11 | Easy | main has not diverged from feature | Integrate with a fast-forward only |
+| 12 | Easy | Team wants an explicit merge record | Merge with --no-ff and keep two parents |
+| 13 | Medium | Three feature commits belong in one change | Squash-merge without rewriting feature |
+| 14 | Medium | One branch deleted a file another edited | Resolve a modify/delete merge conflict |
+| 15 | Medium | You started merging the wrong branch | Abort, then integrate the correct hotfix |
+| 16 | Medium | main advanced during feature development | Rebase two commits onto main yourself |
+| 17 | Hard | Two replayed commits each conflict | Resolve and continue twice without skipping |
+| 18 | Hard | A stacked branch has an unwanted dependency | Transplant only its work with rebase --onto |
+| 19 | Hard | One useful topic commit conflicts with main | Complete a cherry-pick without unrelated work |
+| 20 | Hard | A shared merge introduced a bad feature | Revert the merge using the correct mainline |
 
-Start each with the matching `-Number`. Setup deliberately leaves conflicts in
-6 and 7; conflict messages are expected. Challenge 8 simulates shared history
-locally: no exercise pushes to a real remote.
+Start each with the matching `-Number` (1 through 20). Setup deliberately leaves
+conflicts in 6, 7, 14, 15, 17, and 19; conflict messages are expected.
+Challenges 8 and 20 simulate shared history locally: no exercise pushes to a
+real remote.
+
+For the new merging/rebasing series, start here from your App-Dev folder:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ./git-practice/Start-Challenge.ps1 -Number 11
+```
+
+Change 11 to any number through 20. Enter the printed folder, read `TASK.md`,
+and inspect `git status` and `git log --oneline --graph --all` before changing
+anything. Challenges 11, 12, 13, 16, 18, and 20 require you to start the operation
+yourself; the others begin partway through an operation.
+
+In a conflict, editing the file is only the first step. Stage the resolution,
+then finish the operation: commit a merge, continue a rebase, or continue a
+cherry-pick. If a rebase stops again, resolve the next commit too. The task's
+finish line includes the final branch and history, not just the file contents.
 
 Try the task first. [Hints](HINTS.md) give a nudge;
 [solutions](SOLUTIONS.md) contain commands and ways to check your answer.

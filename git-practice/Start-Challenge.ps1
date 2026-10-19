@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateRange(1, 10)]
+    [ValidateRange(1, 20)]
     [int]$Number,
     [string]$Destination
 )
@@ -51,6 +51,16 @@ $tasks = @{
     8 = 'The commit tagged bad-release changed mode.txt from safe to broken. A later commit added useful docs. Pretend both were already shared. Undo ONLY the bad release using a new revert commit. Keep the useful docs and all existing commits, including the one tagged shared-tip. Finish with mode.txt containing safe.'
     9 = 'Someone committed rescue.txt while in detached HEAD and then switched back to main. Find that lost commit with the reflog and recover it on a branch named recovered-work. Finish on that branch with rescue.txt tracked and containing "Recovered work matters". main must stay at its original tip.'
     10 = 'The start-good tag is known good; the current main tip is bad. Find the FIRST commit where health.txt became broken, using git bisect. check.ps1 exits 0 for good and 1 for bad. Record the full bad commit hash in answer.txt, then end the bisect and return to main. Leave answer.txt untracked.'
+    11 = 'You are on main. Integrate feature using ONLY a fast-forward merge. Finish on main with main and feature pointing to the same commit, feature.txt present, exactly two commits, and no merge commits.'
+    12 = 'feature can be fast-forwarded into main, but the team wants a visible merge commit. Merge feature into main with message "Merge feature with history". Keep both original commits and create a two-parent merge commit. Finish on main with exactly three commits and a clean tree.'
+    13 = 'feature has three small commits. Squash-merge it into main as ONE new commit named "Add complete profile". Keep name.txt, bio.txt, and avatar.txt. Do not rewrite feature. main should have two commits and no merge commit; feature should still have four commits.'
+    14 = 'A merge is paused: main deleted legacy.txt while feature edited it. Resolve by KEEPING the file with exactly "Legacy mode with security fix". Finish the merge with message "Keep patched legacy mode", on main with two merge parents and a clean tree.'
+    15 = 'You accidentally started merging experimental into main and hit a conflict. Cancel that merge, preserving main at the main-before tag. Then merge hotfix into main using a fast-forward. Finish on main with config.txt containing "production", fix.txt present, no experimental changes, and main equal to hotfix.'
+    16 = 'feature has two commits and main has advanced independently. Rebase feature onto main without merging. Preserve feature-a.txt and feature-b.txt as separate commits. main must stay at the main-before tag; finish on feature with four commits in a straight line and a clean tree.'
+    17 = 'A rebase of feature onto main is paused at its FIRST conflict. Resolve first.txt as "First: main + feature" and continue. A SECOND commit will conflict in second.txt; resolve it as "Second: main + feature" and continue again. Keep both feature commits, do not skip either. Finish on feature with four linear commits and a clean tree.'
+    18 = 'feature-b was built on feature-a, but must now be based directly on main. Use rebase --onto to transplant ONLY feature-b work. Finish on feature-b with b.txt and release.txt, without a.txt. main and feature-a must keep their original tips. feature-b should be exactly one commit ahead of main.'
+    19 = 'A cherry-pick of the commit tagged pick-me is paused with a conflict. Resolve config.txt as "timeout=45", continue the cherry-pick, and finish on main. Keep main-only.txt but do not bring over unrelated.txt from topic. main must have three linear commits, no merge, and a clean tree.'
+    20 = 'The merge tagged merged-feature introduced a broken feature. A later useful docs commit was already shared (tag shared-tip). Revert ONLY the merge using mainline parent 1. Keep all history and the useful docs. Finish on main with feature.txt removed, app.txt still "Stable app", and one new revert commit after shared-tip.'
 }
 
 New-Item -ItemType Directory -Path $Destination | Out-Null
@@ -148,6 +158,128 @@ try {
                 if ($step -eq 4) { Write-LabFile 'health.txt' 'broken' }
                 Save-Step "Update iteration $step"
             }
+        }
+        11 {
+            Save-Step 'Start fast-forward lab'
+            G switch -c feature
+            Write-LabFile 'feature.txt' 'A small feature'
+            Save-Step 'Add small feature'
+            G switch main
+        }
+        12 {
+            Save-Step 'Start explicit merge lab'
+            G switch -c feature
+            Write-LabFile 'feature.txt' 'A visible feature'
+            Save-Step 'Add visible feature'
+            G switch main
+        }
+        13 {
+            Save-Step 'Start profile lab'
+            G switch -c feature
+            Write-LabFile 'name.txt' 'Git Learner'
+            Save-Step 'Add name'
+            Write-LabFile 'bio.txt' 'Learning Git'
+            Save-Step 'Add bio'
+            Write-LabFile 'avatar.txt' 'avatar.png'
+            Save-Step 'Add avatar'
+            G switch main
+        }
+        14 {
+            Write-LabFile 'legacy.txt' 'Legacy mode'
+            Save-Step 'Base legacy mode'
+            G switch -c feature
+            Write-LabFile 'legacy.txt' 'Legacy mode with security fix'
+            Save-Step 'Patch legacy mode'
+            G switch main
+            G rm legacy.txt
+            Save-Step 'Remove legacy mode'
+            Expect-Conflict @('merge', 'feature')
+        }
+        15 {
+            Write-LabFile 'config.txt' 'base'
+            Save-Step 'Base config'
+            G switch -c experimental
+            Write-LabFile 'config.txt' 'experimental'
+            Save-Step 'Experimental config'
+            G switch main
+            Write-LabFile 'config.txt' 'production'
+            Save-Step 'Production config'
+            G tag main-before
+            G switch -c hotfix
+            Write-LabFile 'fix.txt' 'Production fix'
+            Save-Step 'Add production fix'
+            G switch main
+            Expect-Conflict @('merge', 'experimental')
+        }
+        16 {
+            Save-Step 'Base rebase lab'
+            G switch -c feature
+            Write-LabFile 'feature-a.txt' 'First feature step'
+            Save-Step 'Feature step A'
+            Write-LabFile 'feature-b.txt' 'Second feature step'
+            Save-Step 'Feature step B'
+            G switch main
+            Write-LabFile 'release.txt' 'New main release'
+            Save-Step 'Advance main'
+            G tag main-before
+            G switch feature
+        }
+        17 {
+            Write-LabFile 'first.txt' 'First: base'
+            Write-LabFile 'second.txt' 'Second: base'
+            Save-Step 'Base two-step rebase'
+            G switch -c feature
+            Write-LabFile 'first.txt' 'First: feature'
+            Save-Step 'Feature first step'
+            Write-LabFile 'second.txt' 'Second: feature'
+            Save-Step 'Feature second step'
+            G switch main
+            Write-LabFile 'first.txt' 'First: main'
+            Write-LabFile 'second.txt' 'Second: main'
+            Save-Step 'Update both on main'
+            G switch feature
+            Expect-Conflict @('rebase', 'main')
+        }
+        18 {
+            Save-Step 'Base stacked branches'
+            G switch -c feature-a
+            Write-LabFile 'a.txt' 'Unwanted dependency A'
+            Save-Step 'Feature A'
+            G switch -c feature-b
+            Write-LabFile 'b.txt' 'Independent feature B'
+            Save-Step 'Feature B'
+            G switch main
+            Write-LabFile 'release.txt' 'Main release'
+            Save-Step 'Advance main'
+            G switch feature-b
+        }
+        19 {
+            Write-LabFile 'config.txt' 'timeout=10'
+            Save-Step 'Base timeout'
+            G switch -c topic
+            Write-LabFile 'unrelated.txt' 'Do not copy this feature'
+            Save-Step 'Unrelated topic work'
+            Write-LabFile 'config.txt' 'timeout=30'
+            Save-Step 'Tune timeout'
+            G tag pick-me
+            G switch main
+            Write-LabFile 'config.txt' 'timeout=20'
+            Write-LabFile 'main-only.txt' 'Keep main work'
+            Save-Step 'Main timeout and work'
+            Expect-Conflict @('cherry-pick', 'pick-me')
+        }
+        20 {
+            Write-LabFile 'app.txt' 'Stable app'
+            Save-Step 'Stable baseline'
+            G switch -c feature
+            Write-LabFile 'feature.txt' 'Broken feature'
+            Save-Step 'Add broken feature'
+            G switch main
+            G merge --no-ff feature -m 'Merge broken feature'
+            G tag merged-feature
+            Write-LabFile 'release-notes.txt' 'Useful docs after the merge'
+            Save-Step 'Add useful docs'
+            G tag shared-tip
         }
     }
     Write-Host "`nChallenge $Number is ready: $Destination"

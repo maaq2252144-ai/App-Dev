@@ -10,7 +10,7 @@ function Assert-Lab([bool]$Condition, [string]$Message) {
 function Read-Lab([string]$Name) { (Get-Content -LiteralPath $Name -Raw).Trim() }
 $suiteRoot = Join-Path ([IO.Path]::GetTempPath()) ('git-lab-tests-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $suiteRoot | Out-Null
-foreach ($number in 1..10) {
+foreach ($number in 1..20) {
     $labPath = Join-Path $suiteRoot "lab-$number"
     & "$PSScriptRoot/Start-Challenge.ps1" -Number $number -Destination $labPath
     Push-Location -LiteralPath $labPath
@@ -114,8 +114,121 @@ foreach ($number in 1..10) {
                 Assert-Lab ((git branch --show-current) -eq 'main') 'Expected main after bisect'
                 Assert-Lab ((git status --porcelain) -eq '?? answer.txt') 'Expected only answer.txt untracked'
             }
+            11 {
+                Run-Git merge --ff-only feature
+                Assert-Lab ((git rev-parse main) -eq (git rev-parse feature)) 'Fast-forward must reach feature'
+                Assert-Lab ((git rev-list --count HEAD) -eq '2') 'Expected two commits'
+                Assert-Lab (-not (git rev-list --merges HEAD)) 'No merge commit expected'
+                Assert-Lab ((Read-Lab 'feature.txt') -eq 'A small feature') 'Feature missing'
+            }
+            12 {
+                Run-Git merge --no-ff feature -m 'Merge feature with history'
+                Assert-Lab (((git show -s --format=%P HEAD) -split ' ').Count -eq 2) 'Expected merge parents'
+                Assert-Lab ((git rev-list --count HEAD) -eq '3') 'Expected three commits'
+                Run-Git merge-base --is-ancestor feature main
+                Assert-Lab ((Read-Lab 'feature.txt') -eq 'A visible feature') 'Feature missing'
+            }
+            13 {
+                $originalFeature = git rev-parse feature
+                Run-Git merge --squash feature
+                Run-Git commit -m 'Add complete profile'
+                Assert-Lab ((git rev-list --count main) -eq '2') 'Expected one squashed commit'
+                Assert-Lab (-not (git rev-list --merges main)) 'Squash should not create merge'
+                Assert-Lab ((git rev-parse feature) -eq $originalFeature) 'Feature must not move'
+                Assert-Lab ((git rev-list --count feature) -eq '4') 'Feature commits lost'
+                foreach ($file in @('name.txt', 'bio.txt', 'avatar.txt')) {
+                    Assert-Lab ((git ls-files $file) -eq $file) "Missing $file"
+                }
+            }
+            14 {
+                Assert-Lab ([bool](git ls-files -u)) 'Expected modify/delete conflict'
+                Set-Content legacy.txt 'Legacy mode with security fix'
+                Run-Git add legacy.txt
+                Run-Git commit -m 'Keep patched legacy mode'
+                Assert-Lab (((git show -s --format=%P HEAD) -split ' ').Count -eq 2) 'Expected merge parents'
+                Assert-Lab ((Read-Lab 'legacy.txt') -eq 'Legacy mode with security fix') 'Wrong resolution'
+            }
+            15 {
+                Run-Git merge --abort
+                Assert-Lab ((git rev-parse HEAD) -eq (git rev-parse main-before)) 'Abort must restore original tip'
+                Assert-Lab (-not (git status --porcelain)) 'Abort should clean conflict'
+                Run-Git merge --ff-only hotfix
+                Assert-Lab ((git rev-parse main) -eq (git rev-parse hotfix)) 'Expected hotfix tip'
+                Assert-Lab ((Read-Lab 'config.txt') -eq 'production') 'Experimental config must not survive'
+                Assert-Lab ((Read-Lab 'fix.txt') -eq 'Production fix') 'Hotfix missing'
+            }
+            16 {
+                Run-Git rebase main
+                Run-Git merge-base --is-ancestor main feature
+                Assert-Lab ((git rev-parse main) -eq (git rev-parse main-before)) 'Main must not move'
+                Assert-Lab ((git rev-list --count HEAD) -eq '4') 'Expected four commits'
+                Assert-Lab (-not (git rev-list --merges HEAD)) 'Expected linear rebase'
+                Assert-Lab ((git diff-tree --no-commit-id --name-only -r HEAD) -eq 'feature-b.txt') 'Second step lost'
+                Assert-Lab ((git diff-tree --no-commit-id --name-only -r 'HEAD~1') -eq 'feature-a.txt') 'First step lost'
+            }
+            17 {
+                Set-Content first.txt 'First: main + feature'
+                Run-Git add first.txt
+                # This continuation must stop at the next, distinct conflict.
+                $oldPreference = $ErrorActionPreference
+                try {
+                    $ErrorActionPreference = 'Continue'
+                    $output = & git -c core.editor=true rebase --continue 2>&1
+                    $continueCode = $LASTEXITCODE
+                } finally { $ErrorActionPreference = $oldPreference }
+                $output | ForEach-Object { Write-Host "$_" }
+                Assert-Lab ($continueCode -eq 1) 'Expected second conflict'
+                Assert-Lab ([bool](git ls-files -u -- second.txt)) 'Expected second.txt conflict'
+                Set-Content second.txt 'Second: main + feature'
+                Run-Git add second.txt
+                Run-Git -c core.editor=true rebase --continue
+                Run-Git merge-base --is-ancestor main feature
+                Assert-Lab ((git rev-list --count HEAD) -eq '4') 'Both feature commits must survive'
+                Assert-Lab (-not (git rev-list --merges HEAD)) 'Expected linear history'
+                Assert-Lab ((Read-Lab 'first.txt') -eq 'First: main + feature') 'First resolution lost'
+                Assert-Lab ((Read-Lab 'second.txt') -eq 'Second: main + feature') 'Second resolution lost'
+            }
+            18 {
+                $oldMain = git rev-parse main
+                $oldA = git rev-parse feature-a
+                Run-Git rebase --onto main feature-a feature-b
+                Assert-Lab ((git rev-parse main) -eq $oldMain) 'Main moved'
+                Assert-Lab ((git rev-parse feature-a) -eq $oldA) 'Feature A moved'
+                Run-Git merge-base --is-ancestor main feature-b
+                Assert-Lab ((git rev-list --count main..feature-b) -eq '1') 'Only B should be replayed'
+                Assert-Lab (-not (Test-Path a.txt)) 'Unwanted dependency A retained'
+                Assert-Lab ((Read-Lab 'b.txt') -eq 'Independent feature B') 'B lost'
+                Assert-Lab ((Read-Lab 'release.txt') -eq 'Main release') 'Main release lost'
+            }
+            19 {
+                Set-Content config.txt 'timeout=45'
+                Run-Git add config.txt
+                Run-Git -c core.editor=true cherry-pick --continue
+                Assert-Lab ((git rev-list --count HEAD) -eq '3') 'Expected three commits'
+                Assert-Lab (-not (git rev-list --merges HEAD)) 'Cherry-pick should not merge branches'
+                Assert-Lab (-not (Test-Path unrelated.txt)) 'Unrelated work copied'
+                Assert-Lab ((Read-Lab 'main-only.txt') -eq 'Keep main work') 'Main work lost'
+                Assert-Lab ((Read-Lab 'config.txt') -eq 'timeout=45') 'Wrong resolution'
+                Assert-Lab (-not (Test-Path .git/CHERRY_PICK_HEAD)) 'Cherry-pick still active'
+            }
+            20 {
+                Run-Git revert -m 1 --no-edit merged-feature
+                Run-Git merge-base --is-ancestor shared-tip HEAD
+                Assert-Lab ((git rev-parse 'HEAD~1') -eq (git rev-parse shared-tip)) 'Expected one new revert'
+                Assert-Lab (-not (Test-Path feature.txt)) 'Broken feature retained'
+                Assert-Lab ((Read-Lab 'app.txt') -eq 'Stable app') 'Stable app lost'
+                Assert-Lab ((Read-Lab 'release-notes.txt') -eq 'Useful docs after the merge') 'Docs lost'
+            }
+        }
+        if ($number -ge 11) {
+            $expectedBranch = if ($number -in @(16, 17)) { 'feature' } elseif ($number -eq 18) { 'feature-b' } else { 'main' }
+            Assert-Lab ((git branch --show-current) -eq $expectedBranch) 'Wrong final branch'
+            Assert-Lab (-not (git status --porcelain)) 'Expected clean final tree'
+            foreach ($state in @('MERGE_HEAD', 'rebase-merge', 'rebase-apply')) {
+                Assert-Lab (-not (Test-Path (Join-Path '.git' $state))) "Operation still in progress: $state"
+            }
         }
         Write-Host "PASS: challenge $number"
     } finally { Pop-Location }
 }
-Write-Host "All 10 challenges passed. Test folders retained at $suiteRoot"
+Write-Host "All 20 challenges passed. Test folders retained at $suiteRoot"

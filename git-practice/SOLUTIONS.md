@@ -155,3 +155,142 @@ git bisect run pwsh -NoProfile -File ./check.ps1
 
 The first bad commit is `Update iteration 4`. You are back on main with only
 answer.txt untracked. Its full hash should match `git rev-parse 'main~3'`.
+
+## 11. Fast-forward only
+
+```powershell
+git merge --ff-only feature
+git log --oneline --graph --all
+git rev-parse main feature
+```
+
+Both hashes match, with two commits and no merge commit.
+
+## 12. Keep an explicit merge
+
+```powershell
+git merge --no-ff feature -m "Merge feature with history"
+git show -s --format=%P HEAD
+git rev-list --count main
+```
+
+There are two parent hashes and three reachable commits.
+
+## 13. Squash-merge
+
+```powershell
+git merge --squash feature
+git diff --staged
+git commit -m "Add complete profile"
+git rev-list --count main
+git rev-list --count feature
+git log --all --oneline --graph
+```
+
+main has two commits, feature still has four, and all three profile files exist.
+A squash merge records the combined content as an ordinary commit; it does not
+record feature as a second parent or mark its commits as ancestors of main.
+
+## 14. Modify/delete conflict
+
+```powershell
+git status
+Set-Content legacy.txt 'Legacy mode with security fix'
+git add legacy.txt
+git commit -m "Keep patched legacy mode"
+git show -s --format=%P HEAD
+```
+
+The merge has two parents and legacy.txt contains the security fix.
+
+## 15. Cancel the wrong merge
+
+```powershell
+git merge --abort
+git rev-parse HEAD main-before
+git status
+git merge --ff-only hotfix
+git rev-parse main hotfix
+Get-Content config.txt
+```
+
+After abort, HEAD matches main-before. After integration, main matches hotfix,
+config.txt remains `production`, and fix.txt exists. experimental is not merged.
+
+## 16. Rebase two commits
+
+```powershell
+git rebase main
+git log --oneline --graph --all
+git merge-base --is-ancestor main feature
+git rev-parse main main-before
+git status
+```
+
+feature has four commits in a straight line: base, main update, feature A, feature B.
+main's hash is unchanged. You finish on feature.
+
+## 17. Resolve consecutive rebase conflicts
+
+```powershell
+Set-Content first.txt 'First: main + feature'
+git add first.txt
+git -c core.editor=true rebase --continue
+```
+
+Git now stops at a SECOND conflict. This is expected, not a failure of your first
+resolution. Inspect status, then resolve the next commit:
+
+```powershell
+git status
+Set-Content second.txt 'Second: main + feature'
+git add second.txt
+git -c core.editor=true rebase --continue
+git log --oneline --graph --all
+git status
+```
+
+Finish on feature with four linear commits, both combined texts, and no rebase
+in progress. Skipping either commit would lose required work.
+
+## 18. Remove a stacked dependency
+
+```powershell
+git rebase --onto main feature-a feature-b
+git log --oneline --graph --all
+git diff --name-status main feature-b
+git rev-list --count main..feature-b
+git status
+```
+
+Only b.txt differs from main, and the count is 1. a.txt is absent on feature-b,
+but still exists on feature-a. release.txt comes from main; neither main nor
+feature-a moved.
+
+## 19. Cherry-pick conflict
+
+```powershell
+Set-Content config.txt 'timeout=45'
+git add config.txt
+git -c core.editor=true cherry-pick --continue
+git log --oneline --graph --all
+git status
+```
+
+main has three linear commits. config.txt has the combined timeout, main-only.txt
+remains, and unrelated.txt is absent. topic's unrelated commit was not copied.
+
+## 20. Revert a merge
+
+```powershell
+git show -s --format=%P merged-feature
+git revert -m 1 --no-edit merged-feature
+git merge-base --is-ancestor shared-tip HEAD
+git diff --name-status shared-tip HEAD
+git status
+```
+
+feature.txt is deleted by the new revert; app.txt and release-notes.txt remain.
+All previous commits are preserved. Here `-m 1` means parent 1 is the mainline,
+not a commit message. A later merge of the same feature tip will not automatically
+restore these changes, because that tip remains an ancestor of main.
